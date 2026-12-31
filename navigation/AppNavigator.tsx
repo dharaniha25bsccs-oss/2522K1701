@@ -7,6 +7,7 @@ import RegistrationScreen from '../screens/RegistrationScreen';
 import HomeScreen from '../screens/HomeScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import LoadingScreen from '../screens/LoadingScreen';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import theme from '../theme';
 
@@ -26,12 +27,16 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  * Connects Welcome, Login, Register, Home, Dashboard, and Profile screens.
  */
 const RootNavigator: React.FC = () => {
-  const { login, register } = useAuth();
+  const { user, isLoading, login, register } = useAuth();
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
 
   return (
     <NavigationContainer>
       <Stack.Navigator
-        initialRouteName="Welcome"
+        initialRouteName={user ? 'Home' : 'Welcome'}
         screenOptions={{
           headerStyle: {
             backgroundColor: theme.colors.background.primary,
