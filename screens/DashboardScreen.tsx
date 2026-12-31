@@ -5,6 +5,7 @@ import {
   StyleSheet,
   Switch,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
@@ -26,12 +27,36 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Dashboard'>;
  * Records daily phone usage and time spent on selected distracting apps,
  * displaying total usage in hours and minutes.
  */
+const PRESET_LIMITS = [
+  { label: '1 hour', minutes: 60 },
+  { label: '2 hours', minutes: 120 },
+  { label: '3 hours', minutes: 180 },
+];
+
 export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
   const [apps, setApps] = useState<TrackedApp[]>(
     () => getInitialScreenTime().apps
   );
+  const [dailyLimitMinutes, setDailyLimitMinutes] = useState<number>(120);
+  const [isCustomMode, setIsCustomMode] = useState(false);
+  const [customMinutesInput, setCustomMinutesInput] = useState('150');
 
   const totalMinutes = calculateTotalMinutes(apps);
+  const usageRatio = dailyLimitMinutes > 0 ? totalMinutes / dailyLimitMinutes : 0;
+  const isExceeded = usageRatio >= 1;
+  const isApproaching = !isExceeded && usageRatio >= 0.8;
+
+  const handleSelectPreset = (minutes: number) => {
+    setIsCustomMode(false);
+    setDailyLimitMinutes(minutes);
+  };
+
+  const handleApplyCustomLimit = () => {
+    const parsed = parseInt(customMinutesInput, 10);
+    if (!isNaN(parsed) && parsed > 0) {
+      setDailyLimitMinutes(parsed);
+    }
+  };
 
   const toggleAppTracking = (id: string) => {
     setApps((prev) =>
@@ -66,8 +91,84 @@ export const DashboardScreen: React.FC<Props> = ({ navigation }) => {
             {formatHoursMinutes(totalMinutes)}
           </Text>
           <Text style={styles.summarySubtitle}>
-            Total time spent on selected distracting apps today
+            Daily limit: {formatHoursMinutes(dailyLimitMinutes)}
           </Text>
+        </View>
+
+        {/* Limit Warning / Exceeded Banner */}
+        {isExceeded && (
+          <View style={styles.errorBanner}>
+            <Text style={styles.errorBannerText}>
+              Daily limit reached ({formatHoursMinutes(dailyLimitMinutes)}). Take a
+              mindful break and unplug for a while.
+            </Text>
+          </View>
+        )}
+        {isApproaching && (
+          <View style={styles.warningBanner}>
+            <Text style={styles.warningBannerText}>
+              Approaching your daily limit ({Math.round(usageRatio * 100)}% used).
+              Consider winding down soon.
+            </Text>
+          </View>
+        )}
+
+        {/* Daily Screen-Time Limit Setting */}
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>Daily Screen-Time Limit</Text>
+          <View style={styles.presetRow}>
+            {PRESET_LIMITS.map((preset) => {
+              const active = !isCustomMode && dailyLimitMinutes === preset.minutes;
+              return (
+                <TouchableOpacity
+                  key={preset.minutes}
+                  style={[styles.presetChip, active && styles.presetChipActive]}
+                  onPress={() => handleSelectPreset(preset.minutes)}
+                >
+                  <Text
+                    style={[
+                      styles.presetChipText,
+                      active && styles.presetChipTextActive,
+                    ]}
+                  >
+                    {preset.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+            <TouchableOpacity
+              style={[styles.presetChip, isCustomMode && styles.presetChipActive]}
+              onPress={() => setIsCustomMode(true)}
+            >
+              <Text
+                style={[
+                  styles.presetChipText,
+                  isCustomMode && styles.presetChipTextActive,
+                ]}
+              >
+                Custom
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {isCustomMode && (
+            <View style={styles.customRow}>
+              <TextInput
+                style={styles.customInput}
+                value={customMinutesInput}
+                onChangeText={setCustomMinutesInput}
+                keyboardType="number-pad"
+                placeholder="Minutes (e.g. 90)"
+                placeholderTextColor={theme.colors.text.muted}
+              />
+              <TouchableOpacity
+                style={styles.applyButton}
+                onPress={handleApplyCustomLimit}
+              >
+                <Text style={styles.applyButtonText}>Set</Text>
+              </TouchableOpacity>
+            </View>
+          )}
         </View>
 
         {/* Distracting Apps List */}
@@ -232,6 +333,76 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: theme.spacing.sm,
+  },
+  warningBanner: {
+    backgroundColor: theme.colors.status.warningBg,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.sm,
+    marginBottom: theme.spacing.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.status.warning,
+  },
+  warningBannerText: {
+    ...theme.typography.bodySecondary,
+    color: theme.colors.text.primary,
+    fontWeight: theme.fontWeights.medium,
+  },
+  errorBanner: {
+    backgroundColor: theme.colors.status.errorBg,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.sm,
+    marginBottom: theme.spacing.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.status.error,
+  },
+  errorBannerText: {
+    ...theme.typography.bodySecondary,
+    color: theme.colors.status.error,
+    fontWeight: theme.fontWeights.medium,
+  },
+  presetRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: theme.spacing.xs,
+    marginTop: theme.spacing.xs,
+  },
+  presetChip: {
+    backgroundColor: theme.colors.background.secondary,
+    borderRadius: theme.borderRadius.full,
+    paddingVertical: theme.spacing.xs,
+    paddingHorizontal: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border.light,
+  },
+  presetChipActive: {
+    backgroundColor: theme.colors.primary,
+    borderColor: theme.colors.primary,
+  },
+  presetChipText: {
+    ...theme.typography.caption,
+    color: theme.colors.text.primary,
+    fontWeight: theme.fontWeights.semibold,
+  },
+  presetChipTextActive: {
+    color: theme.colors.white,
+  },
+  customRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: theme.spacing.sm,
+    marginTop: theme.spacing.sm,
+  },
+  customInput: {
+    ...theme.styles.input,
+    flex: 1,
+  },
+  applyButton: {
+    ...theme.styles.buttonPrimary,
+    paddingVertical: theme.spacing.sm,
+    paddingHorizontal: theme.spacing.lg,
+  },
+  applyButtonText: {
+    ...theme.styles.buttonPrimaryText,
   },
 });
 
