@@ -54,6 +54,9 @@ const INITIAL_CHALLENGES: DetoxChallenge[] = [
 export const DailyChallengesScreen: React.FC<Props> = () => {
   const [challenges, setChallenges] =
     useState<DetoxChallenge[]>(INITIAL_CHALLENGES);
+  const [motivationalMessage, setMotivationalMessage] = useState<string | null>(
+    null
+  );
 
   const totalPoints = challenges.reduce(
     (sum, c) => (c.completed ? sum + c.points : sum),
@@ -63,9 +66,16 @@ export const DailyChallengesScreen: React.FC<Props> = () => {
 
   const toggleChallenge = (id: string) => {
     setChallenges((prev) =>
-      prev.map((item) =>
-        item.id === id ? { ...item, completed: !item.completed } : item
-      )
+      prev.map((item) => {
+        if (item.id !== id) return item;
+        const nextCompleted = !item.completed;
+        if (nextCompleted) {
+          setMotivationalMessage(
+            `Awesome job! You earned +${item.points} pts for "${item.title}". Every offline moment counts!`
+          );
+        }
+        return { ...item, completed: nextCompleted };
+      })
     );
   };
 
@@ -85,6 +95,12 @@ export const DailyChallengesScreen: React.FC<Props> = () => {
             {completedCount} of {challenges.length} challenges completed today
           </Text>
         </View>
+
+        {!!motivationalMessage && (
+          <View style={styles.motivationBanner}>
+            <Text style={styles.motivationText}>{motivationalMessage}</Text>
+          </View>
+        )}
 
         {/* Challenges List */}
         <View style={styles.list}>
@@ -163,6 +179,19 @@ const styles = StyleSheet.create({
   },
   pointsSubtitle: {
     ...theme.typography.bodySecondary,
+  },
+  motivationBanner: {
+    backgroundColor: theme.colors.status.successBg,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.sm,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.status.success,
+  },
+  motivationText: {
+    ...theme.typography.bodySecondary,
+    color: theme.colors.primaryDark,
+    fontWeight: theme.fontWeights.medium,
   },
   list: {
     gap: theme.spacing.md,
