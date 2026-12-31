@@ -7,6 +7,7 @@ import RegistrationScreen from '../screens/RegistrationScreen';
 import HomeScreen from '../screens/HomeScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import DistractingAppsScreen from '../screens/DistractingAppsScreen';
 import LoadingScreen from '../screens/LoadingScreen';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import theme from '../theme';
@@ -18,6 +19,7 @@ export type RootStackParamList = {
   Home: undefined;
   Dashboard: undefined;
   Profile: undefined;
+  DistractingApps: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -105,6 +107,12 @@ const RootNavigator: React.FC = () => {
           name="Profile"
           component={ProfileScreen}
           options={{ title: 'Profile' }}
+        />
+
+        <Stack.Screen
+          name="DistractingApps"
+          component={DistractingAppsScreen}
+          options={{ title: 'Distracting Apps' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
