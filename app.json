@@ -19,6 +19,12 @@
         "android.permission.PACKAGE_USAGE_STATS",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ]
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "9af13101-aaea-4d0b-8e12-c02034c8e176"
+      }
+    },
+    "owner": "dharaniha"
   }
 }
