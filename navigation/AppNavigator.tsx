@@ -8,6 +8,7 @@ import HomeScreen from '../screens/HomeScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import DistractingAppsScreen from '../screens/DistractingAppsScreen';
+import AppBlockingScreen from '../screens/AppBlockingScreen';
 import LoadingScreen from '../screens/LoadingScreen';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import theme from '../theme';
@@ -20,6 +21,7 @@ export type RootStackParamList = {
   Dashboard: undefined;
   Profile: undefined;
   DistractingApps: undefined;
+  AppBlocking: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -113,6 +115,12 @@ const RootNavigator: React.FC = () => {
           name="DistractingApps"
           component={DistractingAppsScreen}
           options={{ title: 'Distracting Apps' }}
+        />
+
+        <Stack.Screen
+          name="AppBlocking"
+          component={AppBlockingScreen}
+          options={{ title: 'App Blocking' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
