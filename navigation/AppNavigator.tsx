@@ -17,6 +17,7 @@ import FriendsScreen from '../screens/FriendsScreen';
 import MoodTrackerScreen from '../screens/MoodTrackerScreen';
 import SleepTrackerScreen from '../screens/SleepTrackerScreen';
 import WeeklyInsightsScreen from '../screens/WeeklyInsightsScreen';
+import RecommendationsScreen from '../screens/RecommendationsScreen';
 import LoadingScreen from '../screens/LoadingScreen';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import theme from '../theme';
@@ -38,6 +39,7 @@ export type RootStackParamList = {
   MoodTracker: undefined;
   SleepTracker: undefined;
   WeeklyInsights: undefined;
+  Recommendations: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -185,6 +187,12 @@ const RootNavigator: React.FC = () => {
           name="WeeklyInsights"
           component={WeeklyInsightsScreen}
           options={{ title: 'Weekly Insights' }}
+        />
+
+        <Stack.Screen
+          name="Recommendations"
+          component={RecommendationsScreen}
+          options={{ title: 'Personal Recommendations' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
