@@ -10,6 +10,12 @@ import {
   View,
 } from 'react-native';
 import { AppButton, AppInput } from '../components';
+import {
+  validateConfirmPassword,
+  validateEmail,
+  validateName,
+  validatePassword,
+} from '../utils/validation';
 import theme from '../theme';
 
 interface RegistrationScreenProps {
@@ -34,18 +40,33 @@ export const RegistrationScreen: React.FC<RegistrationScreenProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [errors, setErrors] = useState<{
+    name?: string;
+    email?: string;
+    password?: string;
+    confirmPassword?: string;
+  }>({});
 
   const handleRegister = () => {
-    if (!name.trim() || !email.trim() || !password) {
-      setError('Please fill in all fields.');
+    const nameError = validateName(name);
+    const emailError = validateEmail(email);
+    const passwordError = validatePassword(password);
+    const confirmPasswordError = validateConfirmPassword(
+      password,
+      confirmPassword
+    );
+
+    if (nameError || emailError || passwordError || confirmPasswordError) {
+      setErrors({
+        name: nameError,
+        email: emailError,
+        password: passwordError,
+        confirmPassword: confirmPasswordError,
+      });
       return;
     }
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
-    setError(null);
+
+    setErrors({});
     onRegister?.({ name: name.trim(), email: email.trim(), password });
   };
 
@@ -77,43 +98,62 @@ export const RegistrationScreen: React.FC<RegistrationScreenProps> = ({
               label="Full Name"
               placeholder="Alex Rivera"
               value={name}
-              onChangeText={setName}
+              onChangeText={(text) => {
+                setName(text);
+                if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+              }}
               autoCapitalize="words"
               textContentType="name"
+              error={errors.name}
             />
 
             <AppInput
               label="Email Address"
               placeholder="you@example.com"
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(text) => {
+                setEmail(text);
+                if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+              }}
               keyboardType="email-address"
               autoCapitalize="none"
               autoCorrect={false}
               textContentType="emailAddress"
+              error={errors.email}
             />
 
             <AppInput
               label="Password"
               placeholder="Create a password"
               value={password}
-              onChangeText={setPassword}
+              onChangeText={(text) => {
+                setPassword(text);
+                if (errors.password) {
+                  setErrors((prev) => ({ ...prev, password: undefined }));
+                }
+              }}
               isPassword
               autoCapitalize="none"
               autoCorrect={false}
               textContentType="newPassword"
+              error={errors.password}
             />
 
             <AppInput
               label="Confirm Password"
               placeholder="Re-enter your password"
               value={confirmPassword}
-              onChangeText={setConfirmPassword}
+              onChangeText={(text) => {
+                setConfirmPassword(text);
+                if (errors.confirmPassword) {
+                  setErrors((prev) => ({ ...prev, confirmPassword: undefined }));
+                }
+              }}
               isPassword
               autoCapitalize="none"
               autoCorrect={false}
               textContentType="newPassword"
-              error={error ?? undefined}
+              error={errors.confirmPassword}
             />
 
             <AppButton

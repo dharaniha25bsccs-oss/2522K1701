@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
+import { validateEmail, validatePassword } from '../utils/validation';
 import theme from '../theme';
 
 interface LoginScreenProps {
@@ -31,11 +32,24 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [errors, setErrors] = useState<{
+    email?: string;
+    password?: string;
+  }>({});
   const [focusedField, setFocusedField] = useState<'email' | 'password' | null>(
     null
   );
 
   const handleLogin = () => {
+    const emailError = validateEmail(email);
+    const passwordError = validatePassword(password);
+
+    if (emailError || passwordError) {
+      setErrors({ email: emailError, password: passwordError });
+      return;
+    }
+
+    setErrors({});
     onLogin?.(email.trim(), password);
   };
 
@@ -70,11 +84,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 style={[
                   styles.input,
                   focusedField === 'email' && styles.inputFocused,
+                  !!errors.email && styles.inputError,
                 ]}
                 placeholder="you@example.com"
                 placeholderTextColor={theme.colors.text.muted}
                 value={email}
-                onChangeText={setEmail}
+                onChangeText={(text) => {
+                  setEmail(text);
+                  if (errors.email) {
+                    setErrors((prev) => ({ ...prev, email: undefined }));
+                  }
+                }}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -82,6 +102,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 onFocus={() => setFocusedField('email')}
                 onBlur={() => setFocusedField(null)}
               />
+              {!!errors.email && (
+                <Text style={styles.errorText}>{errors.email}</Text>
+              )}
             </View>
 
             {/* Password Field with Show/Hide Toggle */}
@@ -99,6 +122,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                 style={[
                   styles.passwordContainer,
                   focusedField === 'password' && styles.inputFocused,
+                  !!errors.password && styles.inputError,
                 ]}
               >
                 <TextInput
@@ -106,7 +130,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   placeholder="Enter your password"
                   placeholderTextColor={theme.colors.text.muted}
                   value={password}
-                  onChangeText={setPassword}
+                  onChangeText={(text) => {
+                    setPassword(text);
+                    if (errors.password) {
+                      setErrors((prev) => ({ ...prev, password: undefined }));
+                    }
+                  }}
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -128,6 +157,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
                   </Text>
                 </TouchableOpacity>
               </View>
+              {!!errors.password && (
+                <Text style={styles.errorText}>{errors.password}</Text>
+              )}
             </View>
 
             {/* Login Button */}
@@ -221,6 +253,14 @@ const styles = StyleSheet.create({
   inputFocused: {
     borderColor: theme.colors.border.focus,
     backgroundColor: theme.colors.white,
+  },
+  inputError: {
+    borderColor: theme.colors.status.error,
+  },
+  errorText: {
+    ...theme.typography.caption,
+    color: theme.colors.status.error,
+    marginTop: theme.spacing.xxs,
   },
   passwordContainer: {
     flexDirection: 'row',
