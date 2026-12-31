@@ -13,6 +13,7 @@ import ScheduledDetoxScreen from '../screens/ScheduledDetoxScreen';
 import OfflineActivitiesScreen from '../screens/OfflineActivitiesScreen';
 import DailyChallengesScreen from '../screens/DailyChallengesScreen';
 import RewardsScreen from '../screens/RewardsScreen';
+import FriendsScreen from '../screens/FriendsScreen';
 import LoadingScreen from '../screens/LoadingScreen';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import theme from '../theme';
@@ -30,6 +31,7 @@ export type RootStackParamList = {
   OfflineActivities: undefined;
   DailyChallenges: undefined;
   Rewards: undefined;
+  Friends: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -153,6 +155,12 @@ const RootNavigator: React.FC = () => {
           name="Rewards"
           component={RewardsScreen}
           options={{ title: 'Progress & Rewards' }}
+        />
+
+        <Stack.Screen
+          name="Friends"
+          component={FriendsScreen}
+          options={{ title: 'Friends & Leaderboard' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
