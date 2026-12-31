@@ -23,7 +23,7 @@ interface RegistrationScreenProps {
     name: string;
     email: string;
     password: string;
-  }) => void;
+  }) => Promise<void> | void;
   onNavigateToLogin?: () => void;
 }
 
@@ -40,6 +40,9 @@ export const RegistrationScreen: React.FC<RegistrationScreenProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{
     name?: string;
     email?: string;
@@ -47,7 +50,7 @@ export const RegistrationScreen: React.FC<RegistrationScreenProps> = ({
     confirmPassword?: string;
   }>({});
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     const nameError = validateName(name);
     const emailError = validateEmail(email);
     const passwordError = validatePassword(password);
@@ -67,7 +70,21 @@ export const RegistrationScreen: React.FC<RegistrationScreenProps> = ({
     }
 
     setErrors({});
-    onRegister?.({ name: name.trim(), email: email.trim(), password });
+    setAuthError(null);
+    setSuccessMessage(null);
+    setIsSubmitting(true);
+    try {
+      await onRegister?.({ name: name.trim(), email: email.trim(), password });
+      setSuccessMessage('Account created successfully! Welcome to MindfulMe.');
+    } catch (err) {
+      setAuthError(
+        err instanceof Error
+          ? err.message
+          : 'Registration failed. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -94,6 +111,16 @@ export const RegistrationScreen: React.FC<RegistrationScreenProps> = ({
 
           {/* Registration Form Card */}
           <View style={styles.card}>
+            {!!authError && (
+              <View style={styles.errorBanner}>
+                <Text style={styles.errorBannerText}>{authError}</Text>
+              </View>
+            )}
+            {!!successMessage && (
+              <View style={styles.successBanner}>
+                <Text style={styles.successBannerText}>{successMessage}</Text>
+              </View>
+            )}
             <AppInput
               label="Full Name"
               placeholder="Alex Rivera"
@@ -157,9 +184,10 @@ export const RegistrationScreen: React.FC<RegistrationScreenProps> = ({
             />
 
             <AppButton
-              title="Register"
+              title={isSubmitting ? 'Creating Account...' : 'Register'}
               variant="primary"
               onPress={handleRegister}
+              disabled={isSubmitting}
               style={styles.registerButton}
             />
           </View>
@@ -221,6 +249,32 @@ const styles = StyleSheet.create({
   },
   registerButton: {
     marginTop: theme.spacing.sm,
+  },
+  errorBanner: {
+    backgroundColor: theme.colors.status.errorBg,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.sm,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.status.error,
+  },
+  errorBannerText: {
+    ...theme.typography.bodySecondary,
+    color: theme.colors.status.error,
+    fontWeight: theme.fontWeights.medium,
+  },
+  successBanner: {
+    backgroundColor: theme.colors.status.successBg,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.sm,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.status.success,
+  },
+  successBannerText: {
+    ...theme.typography.bodySecondary,
+    color: theme.colors.primaryDark,
+    fontWeight: theme.fontWeights.medium,
   },
   footer: {
     flexDirection: 'row',

@@ -14,7 +14,7 @@ import { validateEmail, validatePassword } from '../utils/validation';
 import theme from '../theme';
 
 interface LoginScreenProps {
-  onLogin?: (email: string, password: string) => void;
+  onLogin?: (email: string, password: string) => Promise<void> | void;
   onNavigateToRegister?: () => void;
   onForgotPassword?: () => void;
 }
@@ -32,6 +32,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errors, setErrors] = useState<{
     email?: string;
     password?: string;
@@ -40,7 +42,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     null
   );
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
     const emailError = validateEmail(email);
     const passwordError = validatePassword(password);
 
@@ -50,7 +52,17 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
     }
 
     setErrors({});
-    onLogin?.(email.trim(), password);
+    setAuthError(null);
+    setIsSubmitting(true);
+    try {
+      await onLogin?.(email.trim(), password);
+    } catch (err) {
+      setAuthError(
+        err instanceof Error ? err.message : 'Unable to sign in. Please try again.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -77,6 +89,11 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
           {/* Form Card */}
           <View style={styles.card}>
+            {!!authError && (
+              <View style={styles.errorBanner}>
+                <Text style={styles.errorBannerText}>{authError}</Text>
+              </View>
+            )}
             {/* Email Field */}
             <View style={styles.fieldGroup}>
               <Text style={styles.label}>Email Address</Text>
@@ -164,11 +181,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({
 
             {/* Login Button */}
             <TouchableOpacity
-              style={styles.loginButton}
+              style={[styles.loginButton, isSubmitting && styles.buttonDisabled]}
               activeOpacity={0.85}
               onPress={handleLogin}
+              disabled={isSubmitting}
             >
-              <Text style={styles.loginButtonText}>Login</Text>
+              <Text style={styles.loginButtonText}>
+                {isSubmitting ? 'Signing in...' : 'Login'}
+              </Text>
             </TouchableOpacity>
           </View>
 
@@ -289,6 +309,22 @@ const styles = StyleSheet.create({
     ...theme.styles.buttonPrimary,
     marginTop: theme.spacing.sm,
     paddingVertical: theme.spacing.md,
+  },
+  buttonDisabled: {
+    opacity: 0.6,
+  },
+  errorBanner: {
+    backgroundColor: theme.colors.status.errorBg,
+    borderRadius: theme.borderRadius.sm,
+    padding: theme.spacing.sm,
+    marginBottom: theme.spacing.md,
+    borderWidth: 1,
+    borderColor: theme.colors.status.error,
+  },
+  errorBannerText: {
+    ...theme.typography.bodySecondary,
+    color: theme.colors.status.error,
+    fontWeight: theme.fontWeights.medium,
   },
   loginButtonText: {
     ...theme.styles.buttonPrimaryText,

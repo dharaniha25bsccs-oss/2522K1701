@@ -2,12 +2,22 @@ import React from 'react';
 import { SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { AppButton } from '../components';
+import { useAuth } from '../context/AuthContext';
 import { RootStackParamList } from '../navigation/AppNavigator';
 import theme from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Profile'>;
 
 export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
+  const { user, logout } = useAuth();
+
+  const handleLogout = async () => {
+    await logout();
+    navigation.reset({
+      index: 0,
+      routes: [{ name: 'Welcome' }],
+    });
+  };
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
@@ -18,8 +28,10 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           </Text>
 
           <View style={styles.card}>
-            <Text style={styles.name}>Mindful Explorer</Text>
-            <Text style={styles.email}>explorer@mindfulme.app</Text>
+            <Text style={styles.name}>{user?.name ?? 'Mindful Explorer'}</Text>
+            <Text style={styles.email}>
+              {user?.email ?? 'explorer@mindfulme.app'}
+            </Text>
           </View>
         </View>
 
@@ -32,12 +44,7 @@ export const ProfileScreen: React.FC<Props> = ({ navigation }) => {
           <AppButton
             title="Log Out"
             variant="ghost"
-            onPress={() =>
-              navigation.reset({
-                index: 0,
-                routes: [{ name: 'Welcome' }],
-              })
-            }
+            onPress={handleLogout}
           />
         </View>
       </View>

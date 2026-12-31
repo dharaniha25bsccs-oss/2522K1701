@@ -7,6 +7,7 @@ import RegistrationScreen from '../screens/RegistrationScreen';
 import HomeScreen from '../screens/HomeScreen';
 import DashboardScreen from '../screens/DashboardScreen';
 import ProfileScreen from '../screens/ProfileScreen';
+import { AuthProvider, useAuth } from '../context/AuthContext';
 import theme from '../theme';
 
 export type RootStackParamList = {
@@ -24,7 +25,9 @@ const Stack = createNativeStackNavigator<RootStackParamList>();
  * MindfulMe — Root Navigation Setup
  * Connects Welcome, Login, Register, Home, Dashboard, and Profile screens.
  */
-export const AppNavigator: React.FC = () => {
+const RootNavigator: React.FC = () => {
+  const { login, register } = useAuth();
+
   return (
     <NavigationContainer>
       <Stack.Navigator
@@ -52,12 +55,13 @@ export const AppNavigator: React.FC = () => {
         <Stack.Screen name="Login" options={{ title: 'Login' }}>
           {({ navigation }) => (
             <LoginScreen
-              onLogin={() =>
+              onLogin={async (email, password) => {
+                await login(email, password);
                 navigation.reset({
                   index: 0,
                   routes: [{ name: 'Home' }],
-                })
-              }
+                });
+              }}
               onNavigateToRegister={() => navigation.navigate('Register')}
             />
           )}
@@ -66,12 +70,15 @@ export const AppNavigator: React.FC = () => {
         <Stack.Screen name="Register" options={{ title: 'Create Account' }}>
           {({ navigation }) => (
             <RegistrationScreen
-              onRegister={() =>
-                navigation.reset({
-                  index: 0,
-                  routes: [{ name: 'Home' }],
-                })
-              }
+              onRegister={async (data) => {
+                await register(data);
+                setTimeout(() => {
+                  navigation.reset({
+                    index: 0,
+                    routes: [{ name: 'Home' }],
+                  });
+                }, 900);
+              }}
               onNavigateToLogin={() => navigation.navigate('Login')}
             />
           )}
@@ -98,5 +105,11 @@ export const AppNavigator: React.FC = () => {
     </NavigationContainer>
   );
 };
+
+export const AppNavigator: React.FC = () => (
+  <AuthProvider>
+    <RootNavigator />
+  </AuthProvider>
+);
 
 export default AppNavigator;
