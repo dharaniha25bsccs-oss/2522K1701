@@ -16,6 +16,7 @@ import RewardsScreen from '../screens/RewardsScreen';
 import FriendsScreen from '../screens/FriendsScreen';
 import MoodTrackerScreen from '../screens/MoodTrackerScreen';
 import SleepTrackerScreen from '../screens/SleepTrackerScreen';
+import WeeklyInsightsScreen from '../screens/WeeklyInsightsScreen';
 import LoadingScreen from '../screens/LoadingScreen';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import theme from '../theme';
@@ -36,6 +37,7 @@ export type RootStackParamList = {
   Friends: undefined;
   MoodTracker: undefined;
   SleepTracker: undefined;
+  WeeklyInsights: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -177,6 +179,12 @@ const RootNavigator: React.FC = () => {
           name="SleepTracker"
           component={SleepTrackerScreen}
           options={{ title: 'Sleep Quality Tracker' }}
+        />
+
+        <Stack.Screen
+          name="WeeklyInsights"
+          component={WeeklyInsightsScreen}
+          options={{ title: 'Weekly Insights' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
