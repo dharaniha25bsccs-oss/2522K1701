@@ -60,6 +60,7 @@ const RootNavigator: React.FC = () => {
       <Stack.Navigator
         initialRouteName={user ? 'Home' : 'Welcome'}
         screenOptions={{
+          animation: 'fade_from_bottom',
           headerStyle: {
             backgroundColor: theme.colors.background.primary,
           },
