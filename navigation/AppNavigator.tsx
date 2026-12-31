@@ -10,6 +10,7 @@ import ProfileScreen from '../screens/ProfileScreen';
 import DistractingAppsScreen from '../screens/DistractingAppsScreen';
 import AppBlockingScreen from '../screens/AppBlockingScreen';
 import ScheduledDetoxScreen from '../screens/ScheduledDetoxScreen';
+import OfflineActivitiesScreen from '../screens/OfflineActivitiesScreen';
 import LoadingScreen from '../screens/LoadingScreen';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import theme from '../theme';
@@ -24,6 +25,7 @@ export type RootStackParamList = {
   DistractingApps: undefined;
   AppBlocking: undefined;
   ScheduledDetox: undefined;
+  OfflineActivities: undefined;
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -129,6 +131,12 @@ const RootNavigator: React.FC = () => {
           name="ScheduledDetox"
           component={ScheduledDetoxScreen}
           options={{ title: 'Scheduled Detox' }}
+        />
+
+        <Stack.Screen
+          name="OfflineActivities"
+          component={OfflineActivitiesScreen}
+          options={{ title: 'Offline Activities' }}
         />
       </Stack.Navigator>
     </NavigationContainer>
